@@ -1,0 +1,9 @@
+---
+requires_ansible: ">=2.17.0"
+action_groups:
+  automatio:
+    - task
+    - task_info
+    - web_page
+    - web_screenshot
+    - web_search

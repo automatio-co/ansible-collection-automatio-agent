@@ -1,0 +1,25 @@
+namespace: automatio
+name: agent
+version: 1.0.0
+readme: README.md
+authors:
+  - Automatio (https://automatio.ai)
+description: Give a task to an AI agent from a playbook, search the web, read a page as Markdown, take a screenshot of a page.
+license:
+  - GPL-3.0-or-later
+tags:
+  - ai
+  - agent
+  - web
+  - monitoring
+  - tools
+dependencies: {}
+repository: https://github.com/automatio-co/ansible-collection-automatio-agent
+documentation: https://github.com/automatio-co/ansible-collection-automatio-agent#readme
+homepage: https://automatio.ai
+issues: https://github.com/automatio-co/ansible-collection-automatio-agent/issues
+build_ignore:
+  - .github
+  - .gitignore
+  - "*.tar.gz"
+  - tests/output

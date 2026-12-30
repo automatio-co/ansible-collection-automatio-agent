@@ -1,0 +1,7 @@
+---
+ancestor: null
+releases:
+  1.0.0:
+    changes:
+      release_summary: The first release, with the modules task, task_info, web_search, web_page and web_screenshot.
+    release_date: "2026-12-30"

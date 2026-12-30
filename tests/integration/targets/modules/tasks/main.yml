@@ -1,0 +1,38 @@
+---
+# Runs the modules in a real Ansible. It needs no key and makes no paid call.
+- name: Check mode starts no task
+  automatio.agent.task:
+    goal: Say hello
+    api_key: a-made-up-key
+  check_mode: true
+  register: planned
+
+- name: Look at the answer of check mode
+  ansible.builtin.assert:
+    that:
+      - planned is changed
+      - planned.job_id is not defined
+
+- name: Without a key the module says where to get one
+  automatio.agent.web_page:
+    url: https://example.com
+  environment:
+    AUTOMATIO_API_KEY: ""
+  register: refused
+  ignore_errors: true
+
+- name: Look at the refusal
+  ansible.builtin.assert:
+    that:
+      - refused is failed
+      - "'integrations?tab=api-keys' in refused.msg"
+
+- name: One key for a whole block
+  module_defaults:
+    group/automatio.agent.automatio:
+      api_key: a-made-up-key
+  block:
+    - name: The group reaches every module
+      automatio.agent.task:
+        goal: Say hello
+      check_mode: true

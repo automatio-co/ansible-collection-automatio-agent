@@ -1,0 +1,45 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - ansible: "2.17"
+            python: "3.12"
+          - ansible: "2.20"
+            python: "3.13"
+          - ansible: "2.22"
+            python: "3.14"
+    name: ansible-core ${{ matrix.ansible }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          path: ansible_collections/automatio/agent
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python }}
+      - run: pip install "ansible-core~=${{ matrix.ansible }}.0"
+      - name: Sanity
+        working-directory: ansible_collections/automatio/agent
+        run: ansible-test sanity --docker default --color
+      - name: Unit
+        working-directory: ansible_collections/automatio/agent
+        run: ansible-test units --docker default --color --python ${{ matrix.python }}
+      - name: Integration
+        working-directory: ansible_collections/automatio/agent
+        run: ansible-test integration --docker default --color
+      - name: Build and install what Galaxy would get
+        run: |
+          ansible-galaxy collection build ansible_collections/automatio/agent --output-path dist
+          ansible-galaxy collection install dist/automatio-agent-*.tar.gz -p installed
+          ANSIBLE_COLLECTIONS_PATH=installed ansible-doc -t module automatio.agent.task | head -40
